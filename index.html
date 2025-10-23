@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zamówienia Kelnerskie</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Panel Kelnera</h1>
+        <div class="table-input">
+            <label for="table-number">Numer stolika:</label>
+            <input type="number" id="table-number" min="1" placeholder="np. 5">
+        </div>
+    </header>
+
+    <main>
+        <section class="menu">
+            <h2>Menu</h2>
+            <div class="menu-items">
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1604908177522-4327f70919f9" alt="Burger">
+                    <h3>Klasyczny Burger</h3>
+                    <p>25 zł</p>
+                    <button onclick="addToCart('Klasyczny Burger', 25)">Dodaj</button>
+                </div>
+
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1553621042-f6e147245754" alt="Pizza">
+                    <h3>Pizza Margherita</h3>
+                    <p>30 zł</p>
+                    <button onclick="addToCart('Pizza Margherita', 30)">Dodaj</button>
+                </div>
+
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1627308595229-7830a5c91f9f" alt="Sałatka">
+                    <h3>Sałatka Grecka</h3>
+                    <p>20 zł</p>
+                    <button onclick="addToCart('Sałatka Grecka', 20)">Dodaj</button>
+                </div>
+
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1606851092704-6b8c89b6e9b4" alt="Zupa pomidorowa">
+                    <h3>Zupa Pomidorowa</h3>
+                    <p>15 zł</p>
+                    <button onclick="addToCart('Zupa Pomidorowa', 15)">Dodaj</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="cart">
+            <h2>Koszyk</h2>
+            <ul id="cart-list"></ul>
+            <p id="total">Suma: 0 zł</p>
+            <button class="order-btn" onclick="printOrder()">Zamów wszystko</button>
+        </section>
+    </main>
+
+    <script>
+        let cart = [];
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function updateCart() {
+            const list = document.getElementById("cart-list");
+            const total = document.getElementById("total");
+            list.innerHTML = "";
+
+            let sum = 0;
+            cart.forEach((item, index) => {
+                const li = document.createElement("li");
+                li.innerHTML = `
+                    <span>${item.name} - ${item.price} zł</span>
+                    <button class="remove-btn" onclick="removeFromCart(${index})">❌</button>
+                `;
+                list.appendChild(li);
+                sum += item.price;
+            });
+            total.textContent = `Suma: ${sum} zł`;
+        }
+
+        function printOrder() {
+            if (cart.length === 0) {
+                alert("Koszyk jest pusty!");
+                return;
+            }
+
+            const tableNumber = document.getElementById("table-number").value || "Brak";
+            const now = new Date();
+            const dateStr = now.toLocaleDateString();
+            const timeStr = now.toLocaleTimeString();
+
+            let printContent = `
+                <div class="receipt">
+                    <h2>🍽️ Restauracja Smaczne</h2>
+                    <p>Stolik: ${tableNumber}</p>
+                    <p>Data: ${dateStr} ${timeStr}</p>
+                    <hr>
+                    <ul>
+            `;
+
+            cart.forEach(item => {
+                printContent += `<li>${item.name} - ${item.price} zł</li>`;
+            });
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            printContent += `
+                    </ul>
+                    <hr>
+                    <p><strong>RAZEM: ${total} zł</strong></p>
+                    <p>Dziękujemy!</p>
+                </div>
+            `;
+
+            const printWindow = window.open('', '', 'width=300,height=600');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Paragon</title>
+                    <style>
+                        body { font-family: monospace; font-size: 12px; }
+                        .receipt { width: 80mm; margin: 0; }
+                        h2 { text-align: center; }
+                        ul { list-style: none; padding: 0; }
+                        li { display: flex; justify-content: space-between; margin: 2px 0; }
+                        hr { border: 0; border-top: 1px dashed #000; margin: 5px 0; }
+                        p { margin: 2px 0; text-align: center; }
+                    </style>
+                </head>
+                <body>${printContent}</body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+
+            // opcjonalnie: wyczyść koszyk po wydruku
+            cart = [];
+            updateCart();
+        }
+    </script>
+</body>
+</html>
